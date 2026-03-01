@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tower of Hanoi Premium</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b);
+color:white;
+overflow-x:hidden;
+}
+
+/* HEADER */
+.header{
+text-align:center;
+padding:20px;
+}
+
+.header h1{
+font-size:38px;
+letter-spacing:3px;
+background:linear-gradient(90deg,#60a5fa,#ffffff,#60a5fa);
+background-size:200% auto;
+color:transparent;
+-webkit-background-clip:text;
+animation:shine 4s linear infinite;
+}
+
+@keyframes shine{
+to{background-position:200% center;}
+}
+
+/* MAIN LAYOUT */
+.main{
+display:flex;
+padding:20px;
+gap:20px;
+}
+
+/* LEFT PANEL - Glass */
+.left{
+flex:2;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 8px 32px rgba(0,0,0,0.6);
+}
+
+/* RIGHT PANEL */
+.right{
+flex:1;
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+/* Glass Info Boxes */
+.box{
+padding:20px;
+border-radius:20px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 8px 32px rgba(0,0,0,0.6);
+transition:0.3s;
+}
+
+.box:hover{
+transform:scale(1.03);
+}
+
+/* Step Boxes */
+.step-box{
+margin-bottom:20px;
+padding:15px;
+border-radius:15px;
+background:rgba(255,255,255,0.04);
+backdrop-filter:blur(10px);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+input,select,button{
+padding:10px 15px;
+margin:8px 5px;
+border-radius:10px;
+border:none;
+}
+
+input,select{
+background:rgba(255,255,255,0.1);
+color:white;
+}
+
+button{
+background:linear-gradient(145deg,#6366f1,#4f46e5);
+color:white;
+cursor:pointer;
+transition:0.3s;
+box-shadow:0 5px 20px rgba(99,102,241,0.6);
+}
+
+button:hover{
+transform:translateY(-3px);
+}
+
+/* RODS CONTAINER */
+.rods{
+display:flex;
+justify-content:space-around;
+align-items:flex-end;
+height:380px;
+margin-top:20px;
+opacity:0;
+transition:opacity 0.6s ease;
+position:relative;
+}
+
+/* Hollow Circular Rod */
+.rod{
+width:24px;
+height:260px;
+border:6px solid #a0522d;
+border-radius:50px;
+position:relative;
+}
+
+/* Wooden Base */
+.base{
+width:170px;
+height:18px;
+background:linear-gradient(to bottom,#8b5a2b,#5c3317);
+border-radius:10px;
+margin-top:-8px;
+}
+
+.label{
+text-align:center;
+margin-top:8px;
+color:#60a5fa;
+}
+
+/* Disk */
+.disk{
+height:22px;
+position:absolute;
+border-radius:6px;
+box-shadow:0 5px 15px rgba(0,0,0,0.6);
+}
+
+/* Glow Effect */
+.glow{
+box-shadow:
+0 0 15px #60a5fa,
+0 0 35px #60a5fa,
+0 5px 15px rgba(0,0,0,0.6);
+}
+
+.steps{
+text-align:center;
+margin-top:15px;
+font-size:18px;
+}
+
+.steps span{
+color:#60a5fa;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>TOWER OF HANOI</h1>
+</div>
+
+<div class="main">
+
+<!-- LEFT SIDE -->
+<div class="left">
+
+<div class="step-box">
+<label>Enter number of disks:</label><br>
+<input type="number" id="diskCount" min="1" max="6" placeholder="1-6">
+</div>
+
+<div class="step-box">
+<button onclick="startGame()">START</button>
+<button onclick="resetGame()">RESET</button>
+</div>
+
+<div class="rods" id="rodSection">
+<div>
+<div class="rod" id="rod1"></div>
+<div class="base"></div>
+<div class="label">Source</div>
+</div>
+
+<div>
+<div class="rod" id="rod2"></div>
+<div class="base"></div>
+<div class="label">Auxiliary</div>
+</div>
+
+<div>
+<div class="rod" id="rod3"></div>
+<div class="base"></div>
+<div class="label">Destination</div>
+</div>
+</div>
+
+<div class="steps">
+Steps: <span id="steps">0</span>
+</div>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="right">
+
+<div class="box">
+<h3>Algorithm Information</h3>
+<p>
+Tower of Hanoi moves disks from Source to Destination using Auxiliary rod 
+without placing larger disk over smaller disk.
+</p>
+</div>
+
+<div class="box">
+<h3>Recursive Logic</h3>
+<ul>
+<li>Move n-1 disks to auxiliary</li>
+<li>Move largest disk</li>
+<li>Move n-1 disks to destination</li>
+</ul>
+</div>
+
+<div class="box">
+<h3>Key Points</h3>
+<ul>
+<li>Minimum Moves = 2ⁿ − 1</li>
+<li>Time Complexity: O(2ⁿ)</li>
+<li>Space Complexity: O(n)</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+<script>
+let rods=[[],[],[]];
+let moves=[];
+let stepCounter=0;
+let speed=600;
+
+function startGame(){
+resetGame();
+let n=parseInt(document.getElementById("diskCount").value);
+if(!n||n<1||n>6){alert("Enter 1-6");return;}
+
+document.getElementById("rodSection").style.opacity="1";
+
+for(let i=n;i>=1;i--) rods[0].push(i);
+render();
+solve(n,0,2,1);
+setTimeout(animate,800);
+}
+
+function solve(n,from,to,aux){
+if(n===1){moves.push([from,to]);return;}
+solve(n-1,from,aux,to);
+moves.push([from,to]);
+solve(n-1,aux,to,from);
+}
+
+function animate(){
+if(moves.length===0)return;
+
+let move=moves.shift();
+let from=move[0];
+let to=move[1];
+
+let diskValue=rods[from].pop();
+let container=document.querySelector(".rods");
+let rodElements=document.querySelectorAll(".rod");
+
+let disk=document.createElement("div");
+disk.className="disk glow";
+disk.style.width=(diskValue*20+40)+"px";
+disk.style.background=`hsl(${diskValue*40},70%,50%)`;
+container.appendChild(disk);
+
+let containerRect=container.getBoundingClientRect();
+let fromRect=rodElements[from].getBoundingClientRect();
+let toRect=rodElements[to].getBoundingClientRect();
+
+let startX=fromRect.left-containerRect.left+(fromRect.width/2);
+let endX=toRect.left-containerRect.left+(toRect.width/2);
+
+let liftHeight=20;
+let finalHeight=260-(rods[to].length*24)-24;
+
+disk.style.position="absolute";
+disk.style.left=(startX-disk.offsetWidth/2)+"px";
+disk.style.top=(260-(rods[from].length*24)-24)+"px";
+
+/* Lift */
+setTimeout(()=>{
+disk.style.transition=`all ${speed}ms ease`;
+disk.style.top=liftHeight+"px";
+},50);
+
+/* Move */
+setTimeout(()=>{
+disk.style.left=(endX-disk.offsetWidth/2)+"px";
+},speed+100);
+
+/* Drop */
+setTimeout(()=>{
+disk.style.top=finalHeight+"px";
+},(speed*2)+100);
+
+/* Finalize */
+setTimeout(()=>{
+rods[to].push(diskValue);
+disk.remove();
+render();
+stepCounter++;
+document.getElementById("steps").innerText=stepCounter;
+animate();
+},(speed*3)+150);
+}
+
+function render(){
+for(let i=1;i<=3;i++){
+let rodDiv=document.getElementById("rod"+i);
+rodDiv.innerHTML="";
+rods[i-1].forEach((disk,index)=>{
+let d=document.createElement("div");
+d.className="disk";
+d.style.width=(disk*20+40)+"px";
+d.style.left="-"+(disk*10+20)+"px";
+d.style.bottom=(index*24)+"px";
+d.style.background=`hsl(${disk*40},70%,50%)`;
+rodDiv.appendChild(d);
+});
+}
+}
+
+function resetGame(){
+rods=[[],[],[]];
+moves=[];
+stepCounter=0;
+document.getElementById("steps").innerText=0;
+document.getElementById("rodSection").style.opacity="0";
+render();
+}
+</script>
+
+</body>
+</html>
